@@ -1,15 +1,16 @@
-[tool.poetry]
-name = "youtube_clip"
+[project]
+name = "youtube-clip"
 version = "0.1.0"
 description = ""
-authors = ["a94763075 <a94763075@163.com>"]
 readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.0.3",
+    "yt-dlp>=2025.3.31",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.9,<3.14"
-yt-dlp = "^2025.3.31"
-flask = "^3.0.3"
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+
+
