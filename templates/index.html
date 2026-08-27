@@ -794,7 +794,14 @@
 
       <div class="preview-container">
         <button type="button" id="previewBtn" class="btn btn-secondary">預覽影片</button>
-        <video id="videoPreview" controls></video>
+        <!-- <video id="videoPreview" controls></video> -->
+        <iframe
+          id="videoPreview"
+          style="display:none; width:100%; max-height:240px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.1);"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
       </div>
 
       <button type="submit" id="submitButton">開始切片</button>
@@ -886,15 +893,21 @@
     // 表單提交處理
     async function handleFormSubmit(e) {
       e.preventDefault();
+      console.log('📋 表單提交開始');
+      
       const payload = {
         video_url: videoUrlInput.value.trim(),
         start_time: startTimeInput.value.trim(),
         end_time: endTimeInput.value.trim()
       };
+      console.log('📦 提交資料:', payload);
       
+      console.log('🔍 開始表單驗證');
       if (!validateForm()) {
+        console.log('❌ 表單驗證失敗');
         return;
       }
+      console.log('✅ 表單驗證通過');
       
       submitButton.disabled = true;
       updateStatus('正在提交請求，請稍候...', 'info');
@@ -928,11 +941,16 @@
 
     // 表單驗證
     function validateForm() {
+      console.log('🔍 validateForm() 開始');
       let isValid = true;
       
       // 驗證URL
+      console.log('🔗 開始驗證 URL');
       if (!validateYoutubeUrl()) {
+        console.log('❌ URL 驗證失敗');
         isValid = false;
+      } else {
+        console.log('✅ URL 驗證通過');
       }
       
       // 驗證時間格式
@@ -961,20 +979,29 @@
     // Youtube URL 驗證
     function validateYoutubeUrl() {
       const url = videoUrlInput.value.trim();
-      const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      console.log('🔍 驗證 YouTube URL:', url);
+      
+      const youtubeRegex = /^(https?:\/\/)?(?:(?:www\.)?youtube\.com\/(?:watch\?v=|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      console.log('📝 使用正則表達式:', youtubeRegex);
       
       if (!url) {
+        console.log('❌ URL 為空');
         urlFeedback.textContent = '請輸入 YouTube 網址';
         urlFeedback.className = 'format-feedback format-invalid';
         return false;
       }
       
-      if (!youtubeRegex.test(url)) {
+      const regexResult = youtubeRegex.test(url);
+      console.log('🧪 正則表達式測試結果:', regexResult);
+      
+      if (!regexResult) {
+        console.log('❌ URL 格式驗證失敗');
         urlFeedback.textContent = '請輸入有效的 YouTube 影片網址';
         urlFeedback.className = 'format-feedback format-invalid';
         return false;
       }
       
+      console.log('✅ URL 格式驗證通過');
       urlFeedback.textContent = '網址格式有效';
       urlFeedback.className = 'format-feedback format-valid';
       return true;
@@ -1101,35 +1128,35 @@
       }
     }
 
-    // 預覽影片
     function togglePreview() {
-      const videoUrl = videoUrlInput.value.trim();
-      
       if (!validateYoutubeUrl()) {
         updateStatus('請輸入有效的 YouTube 影片網址', 'error');
         return;
       }
-      
-      // 從網址中提取影片ID
-      const videoIdMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (!videoIdMatch) {
+
+      // https://youtube.com/live/MeiXyeUu5Q8
+      const idMatch = videoUrlInput.value.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/|youtube\.com\/live\/)([\w-]{11})/);
+      if (!idMatch) {
         updateStatus('無法從網址中獲取影片ID', 'error');
         return;
       }
-      
-      const videoId = videoIdMatch[1];
-      const startTime = validateTimeFormat(startTimeInput.value) ? timestampToSeconds(startTimeInput.value) : 0;
-      
+      const videoId = idMatch[1];
+      const startSec = validateTimeFormat(startTimeInput.value)
+        ? timestampToSeconds(startTimeInput.value)
+        : 0;
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?start=${startSec}&autoplay=1`;
+
       if (videoPreview.style.display === 'none' || videoPreview.style.display === '') {
-        // 顯示預覽
-        videoPreview.src = `https://www.youtube.com/embed/${videoId}?start=${startTime}&autoplay=1`;
+        updateStatus('正在加載預覽...', 'info');
+        videoPreview.src = embedUrl;
         videoPreview.style.display = 'block';
         previewBtn.textContent = '關閉預覽';
+        videoPreview.onload = () => updateStatus('', '');
       } else {
-        // 隱藏預覽
         videoPreview.src = '';
         videoPreview.style.display = 'none';
         previewBtn.textContent = '預覽影片';
+        updateStatus('', '');
       }
     }
 
@@ -1327,7 +1354,7 @@
       }
       
       history.forEach(item => {
-        const videoIdMatch = item.videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        const videoIdMatch = item.videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
         const videoId = videoIdMatch ? videoIdMatch[1] : '';
         
         const historyItem = document.createElement('div');

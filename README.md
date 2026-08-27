@@ -7,36 +7,31 @@ Flask 網頁應用，可下載 YouTube 影片片段（剪輯），支援 yt-dlp�
 
 ## 📦 環境需求
 
-- Python 3.9+
-- [Poetry](https://python-poetry.org/)
+- Python 3.13+
+- [uv](https://docs.astral.sh/uv/)
 - Docker（可選）
 
 ---
 
 ## 🚀 本地開發（不使用 Docker）
 
-### 1. 安裝 Poetry
+### 1. 安裝 uv
 
 ```bash
-curl -sSL https://install.python-poetry.org | python3 -
-````
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
 ### 2. 安裝相依套件
 
 ```bash
-poetry install
+uv sync
 ```
 
 ### 3. 執行應用程式
 
 ```bash
-poetry run python3 -m app
-```
-
-若埠號 5000 被佔用，可改用：
-
-```bash
-poetry run python3 -m app --port 5001
+uv run python app.py
 ```
 
 ---
@@ -79,8 +74,8 @@ docker run -p 5001:5001 --rm --name my-clipper \
 ├── app.py               # 主應用程式入口
 ├── templates/           # Flask HTML templates
 ├── downloads/           # 影片下載目錄（Docker 掛載）
-├── pyproject.toml       # Poetry 專案定義
-├── poetry.lock          # 鎖定依賴版本
+├── pyproject.toml       # 專案依賴定義 (PEP 621 / uv)
+├── uv.lock              # 鎖定依賴版本
 ├── Makefile             # 自動化指令（可選）
 └── Dockerfile           # Docker 設定
 ```

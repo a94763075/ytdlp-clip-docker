@@ -3,7 +3,7 @@ import subprocess
 import os
 import uuid
 from flask import Flask, render_template, request, jsonify, send_from_directory, abort
-
+import yt_dlp
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 COMPLETED_DIR = os.path.join(SCRIPT_DIR, "completed_clips")
@@ -18,9 +18,21 @@ active_jobs: dict[str, dict] = {}
 # ──────────────────────────────
 # 前端頁面
 # ──────────────────────────────
+# @app.route("/")
+# def index():
+#     return render_template("index.html")
+
+
 @app.route("/")
 def index():
-    return render_template("index.html")
+    ytdlp_version_str = "N/A"
+    try:
+        import yt_dlp.version
+        ytdlp_version_str = getattr(yt_dlp.version, "__version__", getattr(yt_dlp, "VERSION", "N/A"))
+    except Exception as e:
+        app.logger.error(f"Could not retrieve yt-dlp version: {e}")
+    # Kirim versi ke template
+    return render_template("index.html", ytdlp_version=ytdlp_version_str)
 
 
 # ──────────────────────────────
